@@ -32,12 +32,12 @@ export async function handleVerify(
     return;
   }
 
-  // Check if user already verified
-  const existingPurchase = await storage.getPurchaseByDiscordId(discordId);
+  // Check if user already verified in this guild
+  const existingPurchase = await storage.getPurchaseByDiscordId(interaction.guildId!, discordId);
   
   if (existingPurchase) {
     await interaction.editReply({
-      content: "✅ Bạn đã được verify trước đó rồi! Sử dụng `/whitelist` để quản lý danh sách whitelist của bạn.",
+      content: "✅ Bạn đã được verify trong server này rồi! Sử dụng `/whitelist` để quản lý danh sách whitelist của bạn.",
     });
     return;
   }
@@ -54,6 +54,7 @@ export async function handleVerify(
 
   // Create purchase record
   const purchase = await storage.createPurchase({
+    guildId: interaction.guildId!,
     discordId,
     discordUsername,
     robloxUsername,

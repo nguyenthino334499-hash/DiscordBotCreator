@@ -6,6 +6,7 @@ import { z } from "zod";
 // Purchases table - lưu thông tin người mua gamepass
 export const purchases = pgTable("purchases", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  guildId: text("guild_id").notNull(),
   discordId: text("discord_id").notNull(),
   discordUsername: text("discord_username").notNull(),
   robloxUsername: text("roblox_username").notNull(),
@@ -19,6 +20,7 @@ export const purchases = pgTable("purchases", {
 // Whitelists table - lưu danh sách người được whitelist
 export const whitelists = pgTable("whitelists", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  guildId: text("guild_id").notNull(),
   purchaseId: varchar("purchase_id").notNull().references(() => purchases.id, { onDelete: "cascade" }),
   whitelistedDiscordId: text("whitelisted_discord_id").notNull(),
   whitelistedDiscordUsername: text("whitelisted_discord_username").notNull(),

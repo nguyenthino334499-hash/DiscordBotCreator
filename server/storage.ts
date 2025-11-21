@@ -11,17 +11,17 @@ import { randomUUID } from "crypto";
 export interface IStorage {
   // Purchase operations
   getPurchase(id: string): Promise<Purchase | undefined>;
-  getPurchaseByDiscordId(discordId: string): Promise<Purchase | undefined>;
+  getPurchaseByDiscordId(guildId: string, discordId: string): Promise<Purchase | undefined>;
   createPurchase(purchase: InsertPurchase): Promise<Purchase>;
   updatePurchase(id: string, updates: Partial<Purchase>): Promise<Purchase | undefined>;
-  getAllPurchases(): Promise<Purchase[]>;
+  getAllPurchases(guildId: string): Promise<Purchase[]>;
 
   // Whitelist operations
   getWhitelistsByPurchaseId(purchaseId: string): Promise<Whitelist[]>;
   getWhitelistCount(purchaseId: string): Promise<number>;
   addWhitelist(whitelist: InsertWhitelist): Promise<Whitelist>;
   removeWhitelist(id: string): Promise<boolean>;
-  isWhitelisted(discordId: string): Promise<boolean>;
+  isWhitelisted(guildId: string, discordId: string): Promise<boolean>;
 
   // Bot config operations
   getBotConfig(guildId: string): Promise<BotConfig | undefined>;
@@ -43,17 +43,17 @@ export class MemStorage implements IStorage {
     return this.purchases.get(id);
   }
 
-  async getPurchaseByDiscordId(discordId: string): Promise<Purchase | undefined> {
+  async getPurchaseByDiscordId(guildId: string, discordId: string): Promise<Purchase | undefined> {
     return Array.from(this.purchases.values()).find(
-      (purchase) => purchase.discordId === discordId,
+      (purchase) => purchase.guildId === guildId && purchase.discordId === discordId,
     );
   }
 
   async createPurchase(insertPurchase: InsertPurchase): Promise<Purchase> {
     const id = randomUUID();
     const purchase: Purchase = {
-      ...insertPurchase,
       id,
+      ...insertPurchase,
       purchasedAt: new Date(),
       modelSent: false,
       roleSent: false,
@@ -71,8 +71,10 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
-  async getAllPurchases(): Promise<Purchase[]> {
-    return Array.from(this.purchases.values());
+  async getAllPurchases(guildId: string): Promise<Purchase[]> {
+    return Array.from(this.purchases.values()).filter(
+      (purchase) => purchase.guildId === guildId
+    );
   }
 
   async getWhitelistsByPurchaseId(purchaseId: string): Promise<Whitelist[]> {
@@ -88,8 +90,8 @@ export class MemStorage implements IStorage {
   async addWhitelist(insertWhitelist: InsertWhitelist): Promise<Whitelist> {
     const id = randomUUID();
     const whitelist: Whitelist = {
-      ...insertWhitelist,
       id,
+      ...insertWhitelist,
       addedAt: new Date(),
     };
     this.whitelists.set(id, whitelist);
@@ -100,9 +102,9 @@ export class MemStorage implements IStorage {
     return this.whitelists.delete(id);
   }
 
-  async isWhitelisted(discordId: string): Promise<boolean> {
+  async isWhitelisted(guildId: string, discordId: string): Promise<boolean> {
     return Array.from(this.whitelists.values()).some(
-      (whitelist) => whitelist.whitelistedDiscordId === discordId,
+      (whitelist) => whitelist.guildId === guildId && whitelist.whitelistedDiscordId === discordId,
     );
   }
 

@@ -43,13 +43,14 @@ export async function handleWhitelist(
 
   const subcommand = interaction.options.getSubcommand();
   const discordId = interaction.user.id;
+  const guildId = interaction.guildId!;
 
-  // Check if user has purchased
-  const purchase = await storage.getPurchaseByDiscordId(discordId);
+  // Check if user has purchased in this guild
+  const purchase = await storage.getPurchaseByDiscordId(guildId, discordId);
   
   if (!purchase) {
     await interaction.editReply({
-      content: "❌ Bạn chưa mua gamepass! Sử dụng `/verify` để xác minh trước.",
+      content: "❌ Bạn chưa mua gamepass trong server này! Sử dụng `/verify` để xác minh trước.",
     });
     return;
   }
@@ -118,6 +119,7 @@ async function handleWhitelistAdd(
 
   // Add to whitelist
   await storage.addWhitelist({
+    guildId: interaction.guildId!,
     purchaseId,
     whitelistedDiscordId: targetUser.id,
     whitelistedDiscordUsername: targetUser.username,

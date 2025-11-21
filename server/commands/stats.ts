@@ -21,10 +21,11 @@ export async function handleStats(
     return;
   }
 
-  const purchases = await storage.getAllPurchases();
+  const guildId = interaction.guildId!;
+  const purchases = await storage.getAllPurchases(guildId);
   const totalPurchases = purchases.length;
   
-  // Count whitelists across all purchases
+  // Count whitelists across all purchases in this guild
   let totalWhitelists = 0;
   for (const purchase of purchases) {
     const count = await storage.getWhitelistCount(purchase.id);
