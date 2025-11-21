@@ -115,6 +115,7 @@ export class MemStorage implements IStorage {
     const config: BotConfig = {
       id: existing?.id || randomUUID(),
       ...insertConfig,
+      modelFileUrl: insertConfig.modelFileUrl ?? null,
       updatedAt: new Date(),
     };
     this.botConfigs.set(insertConfig.guildId, config);

@@ -8,6 +8,7 @@ import { createServer as createViteServer, createLogger } from "vite";
 
 import viteConfig from "../vite.config";
 import runApp from "./app";
+import { startBot } from "./bot";
 
 export async function setupVite(app: Express, server: Server) {
   const viteLogger = createLogger();
@@ -59,5 +60,11 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 (async () => {
+  // Start Discord bot
+  startBot().catch((error) => {
+    console.error("Failed to start Discord bot:", error);
+  });
+  
+  // Start web server
   await runApp(setupVite);
 })();
