@@ -4,6 +4,7 @@ import { verifyCommand, handleVerify } from "./commands/verify";
 import { whitelistCommand, handleWhitelist } from "./commands/whitelist";
 import { setupCommand, handleSetup } from "./commands/setup";
 import { statsCommand, handleStats } from "./commands/stats";
+import { addGamepassCommand, handleAddGamepass } from "./commands/addgamepass";
 
 // Extend Client type to include commands
 declare module "discord.js" {
@@ -34,7 +35,7 @@ export class DiscordBot {
   }
 
   private setupCommands() {
-    const commands = [verifyCommand, whitelistCommand, setupCommand, statsCommand];
+    const commands = [verifyCommand, whitelistCommand, setupCommand, statsCommand, addGamepassCommand];
     
     for (const command of commands) {
       this.client.commands.set(command.name, command);
@@ -66,6 +67,9 @@ export class DiscordBot {
           case "stats":
             await handleStats(interaction, storage);
             break;
+          case "addgamepass":
+            await handleAddGamepass(interaction, storage);
+            break;
           default:
             await interaction.reply({
               content: "❌ Lệnh không tồn tại!",
@@ -94,6 +98,7 @@ export class DiscordBot {
       whitelistCommand.toJSON(),
       setupCommand.toJSON(),
       statsCommand.toJSON(),
+      addGamepassCommand.toJSON(),
     ];
 
     const rest = new REST().setToken(this.token);

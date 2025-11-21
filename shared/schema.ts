@@ -27,13 +27,23 @@ export const whitelists = pgTable("whitelists", {
   addedAt: timestamp("added_at").notNull().defaultNow(),
 });
 
+// Gamepasses table - lưu danh sách gamepass
+export const gamepasses = pgTable("gamepasses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  guildId: text("guild_id").notNull(),
+  gamepassId: text("gamepass_id").notNull(),
+  gamepassName: text("gamepass_name").notNull(),
+  purchaseRoleId: text("purchase_role_id").notNull(),
+  modelFileUrl: text("model_file_url"),
+  maxWhitelistSlots: integer("max_whitelist_slots").notNull().default(2),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Bot configuration - cấu hình bot
 export const botConfig = pgTable("bot_config", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   guildId: text("guild_id").notNull().unique(),
-  gamepassId: text("gamepass_id").notNull(),
   purchaseRoleId: text("purchase_role_id").notNull(),
-  modelFileUrl: text("model_file_url"),
   maxWhitelistSlots: integer("max_whitelist_slots").notNull().default(2),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -51,6 +61,11 @@ export const insertWhitelistSchema = createInsertSchema(whitelists).omit({
   addedAt: true,
 });
 
+export const insertGamepassSchema = createInsertSchema(gamepasses).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertBotConfigSchema = createInsertSchema(botConfig).omit({
   id: true,
   updatedAt: true,
@@ -62,6 +77,9 @@ export type Purchase = typeof purchases.$inferSelect;
 
 export type InsertWhitelist = z.infer<typeof insertWhitelistSchema>;
 export type Whitelist = typeof whitelists.$inferSelect;
+
+export type InsertGamepass = z.infer<typeof insertGamepassSchema>;
+export type Gamepass = typeof gamepasses.$inferSelect;
 
 export type InsertBotConfig = z.infer<typeof insertBotConfigSchema>;
 export type BotConfig = typeof botConfig.$inferSelect;

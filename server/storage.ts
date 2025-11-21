@@ -5,6 +5,8 @@ import {
   type InsertWhitelist,
   type BotConfig,
   type InsertBotConfig,
+  type Gamepass,
+  type InsertGamepass,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -23,6 +25,12 @@ export interface IStorage {
   removeWhitelist(id: string): Promise<boolean>;
   isWhitelisted(guildId: string, discordId: string): Promise<boolean>;
 
+  // Gamepass operations
+  getGamepassById(id: string): Promise<Gamepass | undefined>;
+  getGamepassesByGuild(guildId: string): Promise<Gamepass[]>;
+  createGamepass(gamepass: InsertGamepass): Promise<Gamepass>;
+  deleteGamepass(id: string): Promise<boolean>;
+
   // Bot config operations
   getBotConfig(guildId: string): Promise<BotConfig | undefined>;
   createOrUpdateBotConfig(config: InsertBotConfig): Promise<BotConfig>;
@@ -32,11 +40,13 @@ export class MemStorage implements IStorage {
   private purchases: Map<string, Purchase>;
   private whitelists: Map<string, Whitelist>;
   private botConfigs: Map<string, BotConfig>;
+  private gamepasses: Map<string, Gamepass>;
 
   constructor() {
     this.purchases = new Map();
     this.whitelists = new Map();
     this.botConfigs = new Map();
+    this.gamepasses = new Map();
   }
 
   async getPurchase(id: string): Promise<Purchase | undefined> {
@@ -117,11 +127,35 @@ export class MemStorage implements IStorage {
     const config: BotConfig = {
       id: existing?.id || randomUUID(),
       ...insertConfig,
-      modelFileUrl: insertConfig.modelFileUrl ?? null,
       updatedAt: new Date(),
     };
     this.botConfigs.set(insertConfig.guildId, config);
     return config;
+  }
+
+  async getGamepassById(id: string): Promise<Gamepass | undefined> {
+    return this.gamepasses.get(id);
+  }
+
+  async getGamepassesByGuild(guildId: string): Promise<Gamepass[]> {
+    return Array.from(this.gamepasses.values()).filter(
+      (gp) => gp.guildId === guildId
+    );
+  }
+
+  async createGamepass(insertGamepass: InsertGamepass): Promise<Gamepass> {
+    const id = randomUUID();
+    const gamepass: Gamepass = {
+      id,
+      ...insertGamepass,
+      createdAt: new Date(),
+    };
+    this.gamepasses.set(id, gamepass);
+    return gamepass;
+  }
+
+  async deleteGamepass(id: string): Promise<boolean> {
+    return this.gamepasses.delete(id);
   }
 }
 
