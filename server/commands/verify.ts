@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 import { IStorage } from "../storage";
-import { verifyGamepassPurchase } from "../utils/roblox";
+import { verifyGamepassPurchase, getGamepassInfo } from "../utils/roblox";
 
 export const verifyCommand = new SlashCommandBuilder()
   .setName("verify")
@@ -75,13 +75,18 @@ export async function handleVerify(
   let modelSent = false;
   if (config.modelFileUrl) {
     try {
+      // Lấy thông tin gamepass để có tên
+      const gamepassInfo = await getGamepassInfo(config.gamepassId);
+      const gamepassName = gamepassInfo?.name || "gamepass";
+
       const embed = new EmbedBuilder()
-        .setColor(0x5865f2)
-        .setTitle("🎉 Xác minh thành công!")
+        .setColor(0x57f287)
+        .setTitle("✅ Xác nhận mua hàng thành công!")
         .setDescription(
-          `Cảm ơn bạn đã mua gamepass! Đây là file model của bạn.\n\n` +
-          `**Roblox:** ${robloxUsername}\n` +
-          `**Whitelist slots:** Bạn có thể whitelist ${config.maxWhitelistSlots} người khác bằng lệnh \`/whitelist add\``
+          `Bạn đã mua thành công đơn hàng **${gamepassName}**\n\n` +
+          `🎮 **Roblox:** ${robloxUsername}\n` +
+          `🎁 **Whitelist:** Bạn có thể whitelist ${config.maxWhitelistSlots} người khác bằng lệnh \`/whitelist add\`\n\n` +
+          `📦 File model của bạn:`
         )
         .setTimestamp();
 
