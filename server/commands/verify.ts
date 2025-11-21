@@ -16,7 +16,7 @@ export async function handleVerify(
   interaction: ChatInputCommandInteraction,
   storage: IStorage
 ) {
-  await interaction.deferReply();
+  await interaction.deferReply({ ephemeral: true });
 
   const robloxUsername = interaction.options.getString("roblox_username", true);
   const discordId = interaction.user.id;
