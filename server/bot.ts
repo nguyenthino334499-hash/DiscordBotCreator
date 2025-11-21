@@ -2,7 +2,6 @@ import { Client, GatewayIntentBits, Collection, REST, Routes } from "discord.js"
 import { storage } from "./storage";
 import { verifyCommand, handleVerify } from "./commands/verify";
 import { whitelistCommand, handleWhitelist } from "./commands/whitelist";
-import { setupCommand, handleSetup } from "./commands/setup";
 import { statsCommand, handleStats } from "./commands/stats";
 import { addGamepassCommand, handleAddGamepass } from "./commands/addgamepass";
 
@@ -35,7 +34,7 @@ export class DiscordBot {
   }
 
   private setupCommands() {
-    const commands = [verifyCommand, whitelistCommand, setupCommand, statsCommand, addGamepassCommand];
+    const commands = [verifyCommand, whitelistCommand, statsCommand, addGamepassCommand];
     
     for (const command of commands) {
       this.client.commands.set(command.name, command);
@@ -60,9 +59,6 @@ export class DiscordBot {
             break;
           case "whitelist":
             await handleWhitelist(interaction, storage);
-            break;
-          case "setup":
-            await handleSetup(interaction, storage);
             break;
           case "stats":
             await handleStats(interaction, storage);
@@ -96,7 +92,6 @@ export class DiscordBot {
     const commands = [
       verifyCommand.toJSON(),
       whitelistCommand.toJSON(),
-      setupCommand.toJSON(),
       statsCommand.toJSON(),
       addGamepassCommand.toJSON(),
     ];
