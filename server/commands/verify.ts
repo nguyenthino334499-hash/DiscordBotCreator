@@ -81,12 +81,13 @@ export async function handleVerify(
 
       const embed = new EmbedBuilder()
         .setColor(0x57f287)
-        .setTitle("✅ Xác nhận mua hàng thành công!")
+        .setTitle("✅ Bạn đã mua hàng thành công!")
         .setDescription(
-          `Bạn đã mua thành công đơn hàng **${gamepassName}**\n\n` +
-          `🎮 **Roblox:** ${robloxUsername}\n` +
-          `🎁 **Whitelist:** Bạn có thể whitelist ${config.maxWhitelistSlots} người khác bằng lệnh \`/whitelist add\`\n\n` +
-          `📦 File model của bạn:`
+          `🎊 **Xác nhận mua:** ${gamepassName}\n\n` +
+          `✅ **Trạng thái:** Bạn đã được nhận role trong server\n` +
+          `🎮 **Tài khoản Roblox:** ${robloxUsername}\n` +
+          `🎁 **Whitelist:** Bạn có thể thêm ${config.maxWhitelistSlots} người khác\n\n` +
+          `📦 **File model của bạn đây:**`
         )
         .setTimestamp();
 
