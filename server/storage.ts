@@ -1,37 +1,124 @@
-import { type User, type InsertUser } from "@shared/schema";
+import {
+  type Purchase,
+  type InsertPurchase,
+  type Whitelist,
+  type InsertWhitelist,
+  type BotConfig,
+  type InsertBotConfig,
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Purchase operations
+  getPurchase(id: string): Promise<Purchase | undefined>;
+  getPurchaseByDiscordId(discordId: string): Promise<Purchase | undefined>;
+  createPurchase(purchase: InsertPurchase): Promise<Purchase>;
+  updatePurchase(id: string, updates: Partial<Purchase>): Promise<Purchase | undefined>;
+  getAllPurchases(): Promise<Purchase[]>;
+
+  // Whitelist operations
+  getWhitelistsByPurchaseId(purchaseId: string): Promise<Whitelist[]>;
+  getWhitelistCount(purchaseId: string): Promise<number>;
+  addWhitelist(whitelist: InsertWhitelist): Promise<Whitelist>;
+  removeWhitelist(id: string): Promise<boolean>;
+  isWhitelisted(discordId: string): Promise<boolean>;
+
+  // Bot config operations
+  getBotConfig(guildId: string): Promise<BotConfig | undefined>;
+  createOrUpdateBotConfig(config: InsertBotConfig): Promise<BotConfig>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private purchases: Map<string, Purchase>;
+  private whitelists: Map<string, Whitelist>;
+  private botConfigs: Map<string, BotConfig>;
 
   constructor() {
-    this.users = new Map();
+    this.purchases = new Map();
+    this.whitelists = new Map();
+    this.botConfigs = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getPurchase(id: string): Promise<Purchase | undefined> {
+    return this.purchases.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+  async getPurchaseByDiscordId(discordId: string): Promise<Purchase | undefined> {
+    return Array.from(this.purchases.values()).find(
+      (purchase) => purchase.discordId === discordId,
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createPurchase(insertPurchase: InsertPurchase): Promise<Purchase> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const purchase: Purchase = {
+      ...insertPurchase,
+      id,
+      purchasedAt: new Date(),
+      modelSent: false,
+      roleSent: false,
+    };
+    this.purchases.set(id, purchase);
+    return purchase;
+  }
+
+  async updatePurchase(id: string, updates: Partial<Purchase>): Promise<Purchase | undefined> {
+    const purchase = this.purchases.get(id);
+    if (!purchase) return undefined;
+    
+    const updated = { ...purchase, ...updates };
+    this.purchases.set(id, updated);
+    return updated;
+  }
+
+  async getAllPurchases(): Promise<Purchase[]> {
+    return Array.from(this.purchases.values());
+  }
+
+  async getWhitelistsByPurchaseId(purchaseId: string): Promise<Whitelist[]> {
+    return Array.from(this.whitelists.values()).filter(
+      (whitelist) => whitelist.purchaseId === purchaseId,
+    );
+  }
+
+  async getWhitelistCount(purchaseId: string): Promise<number> {
+    return (await this.getWhitelistsByPurchaseId(purchaseId)).length;
+  }
+
+  async addWhitelist(insertWhitelist: InsertWhitelist): Promise<Whitelist> {
+    const id = randomUUID();
+    const whitelist: Whitelist = {
+      ...insertWhitelist,
+      id,
+      addedAt: new Date(),
+    };
+    this.whitelists.set(id, whitelist);
+    return whitelist;
+  }
+
+  async removeWhitelist(id: string): Promise<boolean> {
+    return this.whitelists.delete(id);
+  }
+
+  async isWhitelisted(discordId: string): Promise<boolean> {
+    return Array.from(this.whitelists.values()).some(
+      (whitelist) => whitelist.whitelistedDiscordId === discordId,
+    );
+  }
+
+  async getBotConfig(guildId: string): Promise<BotConfig | undefined> {
+    return this.botConfigs.get(guildId);
+  }
+
+  async createOrUpdateBotConfig(insertConfig: InsertBotConfig): Promise<BotConfig> {
+    const existing = this.botConfigs.get(insertConfig.guildId);
+    const config: BotConfig = {
+      id: existing?.id || randomUUID(),
+      ...insertConfig,
+      updatedAt: new Date(),
+    };
+    this.botConfigs.set(insertConfig.guildId, config);
+    return config;
   }
 }
 
