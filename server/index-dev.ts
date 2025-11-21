@@ -61,10 +61,11 @@ export async function setupVite(app: Express, server: Server) {
 
 (async () => {
   // Start Discord bot
-  startBot().catch((error) => {
+  const bot = await startBot().catch((error) => {
     console.error("Failed to start Discord bot:", error);
+    return null;
   });
   
   // Start web server
-  await runApp(setupVite);
+  await runApp(setupVite, bot?.getClient());
 })();

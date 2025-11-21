@@ -66,8 +66,9 @@ app.use((req, res, next) => {
 
 export default async function runApp(
   setup: (app: Express, server: Server) => Promise<void>,
+  discordClient?: any,
 ) {
-  const server = await registerRoutes(app);
+  const server = await registerRoutes(app, discordClient);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

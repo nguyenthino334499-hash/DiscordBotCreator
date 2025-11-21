@@ -120,6 +120,10 @@ export class DiscordBot {
     }
   }
 
+  getClient() {
+    return this.client;
+  }
+
   async start() {
     try {
       await this.client.login(this.token);
