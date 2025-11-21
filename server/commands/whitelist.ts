@@ -39,7 +39,7 @@ export async function handleWhitelist(
   interaction: ChatInputCommandInteraction,
   storage: IStorage
 ) {
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   const subcommand = interaction.options.getSubcommand();
   const discordId = interaction.user.id;
